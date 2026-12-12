@@ -5,9 +5,11 @@ layout: ../layouts/MarkdownLayout.astro
 
 # Privacy Policy
 
-_Last updated: 04.07.2026_
+_Last updated: 12.12.2026_
 
 This site (`girnghuber.dev`) and the services hosted under it are operated privately by Patrick Girnghuber. This page describes what data is processed when you interact with them.
+
+greenlit (`greenlit.girnghuber.dev`) runs on the same server but has its own privacy policy: [greenlit.girnghuber.dev/privacy](https://greenlit.girnghuber.dev/privacy).
 
 ## Hosting and infrastructure
 
@@ -17,7 +19,7 @@ The Matrix homeserver and the web-based chat clients run on self-hosted hardware
 
 ## Static website (girnghuber.dev)
 
-The site is a static page. No cookies, no analytics, no third-party trackers. The webserver does not record per-request access logs. Only error-level events (e.g. failed requests, server errors) are logged for troubleshooting purposes and retained for up to 30 days. These logs may incidentally contain IP addresses associated with connection failures.
+The site is a static page. No cookies, no analytics, no third-party trackers. The webserver does not record per-request access logs. Only error-level events (e.g. failed requests, server errors) are logged for troubleshooting purposes and retained for up to 7 days. These logs may incidentally contain IP addresses associated with connection failures.
 
 ## Matrix homeserver (matrix.girnghuber.dev)
 
@@ -44,13 +46,13 @@ This deployment does not operate its own identity server. If you choose to add a
 
 Encrypted backups of the homeserver database are retained for up to 14 days before being overwritten. Data within the backup retention window may persist after deletion from the live system.
 
-## Domain name resolution (Cloudflare)
+## Domain name resolution (deSEC)
 
-Authoritative DNS for `girnghuber.dev` and its subdomains is provided by Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, USA), acting solely as a DNS provider. Cloudflare is configured in **DNS-only mode**: traffic to this site and its services is not proxied through Cloudflare's network, and Cloudflare does not terminate TLS, inspect, cache, or route your connections. Cloudflare processes only the DNS queries necessary to resolve the domain. Such queries may be handled on servers outside the EEA, including in the United States. More information: https://www.cloudflare.com/privacypolicy/.
+Authoritative DNS for `girnghuber.dev` and its subdomains is provided by deSEC e.V. (Möckernstraße 74, 10965 Berlin, Germany), a non-profit association, acting solely as a DNS provider. Traffic to this site and its services does not pass through deSEC; deSEC only answers the DNS queries needed to find the server. These queries usually reach deSEC from the resolver of your internet provider (or the one you chose), not from your device directly. deSEC's name servers are spread over several locations, so a query may be answered by a server outside the EEA. More information: https://desec.io/privacy-policy.
 
 ## International data transfers
 
-The website, the relay, and the homeserver are all hosted within the European Economic Area (Finland and Germany). Some third parties may nonetheless process data outside the EEA — in particular Cloudflare (DNS resolution), any identity server you opt into, and any federated homeservers you communicate with. Where such transfers occur, they rely on appropriate safeguards such as the EU-U.S. Data Privacy Framework and Standard Contractual Clauses, as applicable.
+The website, the relay, and the homeserver are all hosted within the European Economic Area (Finland and Germany). Some third parties may nonetheless process data outside the EEA — in particular deSEC's name servers (DNS resolution, see above), any identity server you opt into, and any federated homeservers you communicate with. Where such transfers occur, they rely on appropriate safeguards such as the EU-U.S. Data Privacy Framework and Standard Contractual Clauses, as applicable.
 
 ## Your rights
 
