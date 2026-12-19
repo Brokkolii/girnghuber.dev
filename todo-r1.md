@@ -7,7 +7,7 @@ Every step: talked through first, built on its own branch, tests for what it add
 ## Phase 0: Groundwork
 
 - [x] 1. `CLAUDE.md` with the working agreements (12), commands and rules; `README.md` pointing to the documents; `ideas.md` with the "later" list (13).
-- [ ] 2. CI on every push and pull request: install, build, HTML validation of `dist/` (`html-validate`).
+- [x] 2. CI on every push and pull request: install, build, HTML validation of `dist/` (`html-validate`).
 - [ ] 3. Light browser tests: Playwright in Chromium with axe-core against the built site, at 320 px and desktop width; run in CI. First tests on today's pages.
 
 **Done when:** a push runs build, validation and browser tests, and they pass on today's site.
@@ -18,7 +18,7 @@ Every step: talked through first, built on its own branch, tests for what it add
 - [ ] 5. Languages (4.1): i18n routing (English at `/`, German under `/de/`, same paths), dictionaries `en`/`de` with a check for missing keys, `lang` per page, `hreflang` alternates, the language link. Check that every page exists in both languages (with a temporary list of allowed gaps that must be empty by step 25).
 - [ ] 6. Tokens (6.4): palette and meanings, green on dark, system monospace; contrast of every pairing measured and written into the design document.
 - [ ] 7. Page layout (5.2, 6.1): header, `<main>`, command line (a plain form to `/help/` for now), nav (menu on phones), footer with the legal links, skip link. Prototype and decide: `<main>` scrolls, or the page scrolls with a sticky command line.
-- [ ] 8. The command list (5.4): one module; nav and the help page generated from it, in both languages.
+- [ ] 8. The command list (5.4): one module; nav and the help page generated from it, in both languages. Type checking (`astro check`) added to `npm run check` (owner, 2026-12-19).
 - [ ] 9. Imprint and privacy policy moved into the new layout as Markdown (today's text; imprint also in German). The light Markdown layout is removed.
 - [ ] 10. Security page and 404 page, both languages.
 
@@ -60,6 +60,6 @@ Every step: talked through first, built on its own branch, tests for what it add
 - [ ] 22. Remaining build checks: internal links resolve, `security.txt` expiry.
 - [ ] 23. Read-through: every page in both languages, on a phone and with a screen reader (owner).
 - [ ] 24. Facts in the privacy policy checked once more against the server and greenlit.
-- [ ] 25. Release `v3.0.0`; check the live site: headers, redirects, 404, `.well-known` files (Matrix and `security.txt`), budgets.
+- [ ] 25. `deploy.yml`: run `npm run check` before uploading, actions updated to the versions `ci.yml` uses (owner, 2026-12-19). Release `v3.0.0`; check the live site: headers, redirects, 404, `.well-known` files (Matrix and `security.txt`), budgets.
 
 **Done when:** the new site is live and the full test set runs on every push.

@@ -24,9 +24,11 @@ npm ci              # install (also once in every new worktree: node_modules isn
 npm run dev         # dev server on :4321, live reload
 npm run build       # static site into dist/
 npm run preview     # serve dist/ locally
+npm run check       # build + every check; what CI runs (keep it fast, about a second today)
+npm run validate    # only the HTML checks on an existing dist/
 ```
 
-Tests are added in steps 2 and 3.
+CI: `.github/workflows/ci.yml` runs `npm run check` on every push (any branch). Deploy: `deploy.yml`, on published releases only. **Speed until the first release** (owner, 2026-12-19): checks stay fast and few while nothing new is live; slow ones wait for phase 6.
 
 ## Site rules (details in the design document)
 

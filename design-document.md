@@ -221,8 +221,8 @@ The full set:
   - **languages:** every page in both languages, language link and `hreflang` point to the matching page, no missing dictionary key;
   - no console errors, no CSP violations;
   - accessibility-tree snapshots, approved on change (greenlit's way).
-- **Build checks:** HTML validation (`html-validate`), internal links resolve, budgets (9), no inline script/style, no comments, `security.txt` expiry, Matrix files.
-- **CI:** a new workflow on every push and pull request (build + checks + browser tests); deploy stays on published releases. WebKit on Fedora needs Playwright's Docker image (as in greenlit's README).
+- **Build checks:** HTML validation (`html-validate` with its recommended and accessibility rules, on every built page; since step 2, 2026-12-19), internal links resolve, budgets (9), no inline script/style, no comments, `security.txt` expiry, Matrix files.
+- **CI:** `ci.yml` on every push, any branch (since step 2): `npm run check`, the same command as locally, so both mean the same. Deploy stays on published releases; it runs the same checks before uploading from step 25 on (owner, 2026-12-19). WebKit on Fedora needs Playwright's Docker image (as in greenlit's README).
 
 ## 12. Working agreements (from greenlit)
 

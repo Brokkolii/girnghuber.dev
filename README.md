@@ -22,6 +22,7 @@ npm ci            # install dependencies
 npm run dev       # dev server with live reload on http://localhost:4321
 npm run build     # build the static site into dist/
 npm run preview   # serve the built site locally
+npm run check     # build and run every check (what CI runs on every push)
 ```
 
 ## Deploy
