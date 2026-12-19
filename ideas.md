@@ -8,6 +8,6 @@ Everything the site might do one day: one list, no order. Each idea is talked th
 - **Games and easter eggs** as local commands.
 - **"Type anywhere":** typing a letter while nothing is focused moves focus to the command line (7). Careful with screen reader keys; keep only if tests show it doesn't get in the way.
 - **Amber colour scheme** (6.4): a second mapping of the tokens.
-- **Matrix `.well-known` files served by `vps-infra`** (10): planned by the owner, so a website deploy can't break federation. Check back when it happens: do the files leave this repo, does this repo need a test meanwhile.
+- **Matrix `.well-known` files served by `vps-infra`** (10): done there on 2026-12-19 (live with its next infra release). Once live: remove `public/.well-known/matrix/` here (keep `security.txt`), owner's call.
 - **`vps-infra` public**, or a public write-up of the server setup for the projects page (owner, 2026-12-19: not on the site for now; to discuss after a careful look at what's in the repo).
 - **Long caching for `/_astro/`** (10): hashed file names, so `immutable` for a year. Unless it's done in step 20.

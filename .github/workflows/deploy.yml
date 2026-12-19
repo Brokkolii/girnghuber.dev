@@ -1,5 +1,8 @@
 name: Deploy site
 
+# A published release builds the site and puts it live in one step: the files go into a folder of
+# their own on the server, then the server switches to it. Visitors see the old site or the new
+# one, never half of each; a failed or cancelled upload never reaches them.
 on:
   release:
     types: [published]
@@ -11,7 +14,14 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      SERVER: webdeploy@girnghuber.dev
     steps:
+      - name: Check the tag
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "tag must look like v1.2.3, got '$TAG'"; exit 1; }
+
       - uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -27,20 +37,21 @@ jobs:
         run: npm run build
 
       - name: Set up SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
-          chmod 644 ~/.ssh/known_hosts
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-      - name: Deploy via rsync
+      # Unchanged files are hard links to the live release (--link-dest); --checksum compares
+      # contents, so a changed file of the same size and time is never mistaken for the old one.
+      - name: Upload into the release's own folder
         run: |
-          rsync -az --delete \
-            -e "ssh -i ~/.ssh/id_ed25519" \
-            dist/ webdeploy@girnghuber.dev:/var/www/site/public/
+          rsync -az --checksum --delete --link-dest=/var/www/site/public/ -e "ssh -i ~/.ssh/id_ed25519" \
+            dist/ "$SERVER:/var/www/site/releases/$TAG/"
 
-      - name: Reload Caddy
-        run: |
-          ssh -i ~/.ssh/id_ed25519 webdeploy@girnghuber.dev \
-            "sudo systemctl reload caddy"
+      - name: Switch the site to it
+        run: ssh -i ~/.ssh/id_ed25519 "$SERVER" "/usr/local/sbin/deploy-website.sh $TAG"

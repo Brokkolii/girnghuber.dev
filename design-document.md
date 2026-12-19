@@ -21,7 +21,7 @@ The personal website of Patrick Girnghuber, reworked from one flashy landing pag
 
 **The site:** Astro 7.0.6, static output (`build.format` "directory": `/privacy` is `dist/privacy/index.html`). Pages: `/` (gradient hero, links to Matrix and Bluesky), `/privacy` and `/imprint` (Markdown, own light layout), `/.well-known/security.txt` (`Expires` 2027-06-22), `/.well-known/matrix/{client,server}` (**Matrix federation depends on these**; planned to move to `vps-infra`, section 10).
 
-**Hosting** (details in the private repo `vps-infra`): a Hetzner VPS in Helsinki; Caddy serves `dist/` as plain files, compresses (zstd, gzip), and sets HSTS, `nosniff`, `Referrer-Policy` and `X-Deploy-Version`; no access logs, error logs at most 7 days. A published GitHub release builds the site and copies `dist/` with `rsync --delete` (`.github/workflows/deploy.yml`). There is no CI on pushes.
+**Hosting** (details in the private repo `vps-infra`): a Hetzner VPS in Helsinki; Caddy serves `dist/` as plain files, compresses (zstd, gzip), and sets HSTS, `nosniff`, `Referrer-Policy` and `X-Deploy-Version`; no access logs, error logs at most 7 days. A published GitHub release builds the site, uploads `dist/` into a folder of its own on the server and then switches the site to it in one step (`.github/workflows/deploy.yml`, since 2026-12-19): visitors see the old site or the new one, never half of each; the server keeps the last releases for going back. There is no CI on pushes.
 
 Found while checking the live site (2026-12-19):
 
@@ -224,7 +224,7 @@ The site is static, so headers come from Caddy, i.e. from `vps-infra` (changes t
 - **404:** an Astro `404.astro`, and in Caddy `handle_errors` serving `/404.html` (also fixes the leaked `Server` header).
 - **Caching (optional):** files under `/_astro/` have hashed names and could be served `immutable` for a year.
 - **`security.txt`:** renew `Expires` yearly; a test fails a month before (greenlit's rule). A `/security/` page for humans.
-- **`.well-known/matrix/*`:** the owner plans to serve these from `vps-infra` in the future, so a website deploy can't break them. Until then they stay in `public/`. To check back on when that move happens (whether the files then leave this repo, and whether this repo needs a test for them meanwhile).
+- **`.well-known/matrix/*`:** served by the server itself since 2026-12-19 (`vps-infra`, its next infra release), so a website deploy can't break them; the copies in `public/` are then no longer used. They stay until that's live and checked, then they can leave this repo (owner's call).
 - **No comments in served files** (greenlit's rule, owner 2026-12-14 there): explanations belong in this document. Astro keeps HTML comments, so `scripts/check-dist.mjs` checks HTML, SVG, CSS, JS and `.txt` (`#` comments are valid in `security.txt`, still not wanted: one rule; owner, 2026-12-19). Since step 4.
 
 ## 11. Quality and tests
