@@ -149,6 +149,21 @@ Open point for the CSS step: a page scrolling inside `<main>` instead of the who
 
 - Tokens in two layers, as in greenlit: a palette (`--green-400`, …) used only in `tokens.css`, and meanings (`--color-text`, `--color-accent`, `--color-focus`, …) used everywhere else. A second phosphor (amber) would then only change the mapping.
 - Dark only. Phosphor colour: **green** (owner, 2026-12-19). Every pairing checked for 4.5:1 (text) and 3:1 (focus ring, borders); the numbers are written down here, as greenlit does.
+- **Since step 6 (2026-12-20):** `src/styles/tokens.css` (palette, meanings, type, spacing) and `src/styles/base.css` (reset, plain elements, focus ring, selection, `.visually-hidden`), loaded by `BaseLayout`; the old light `markdown.css` is gone. **The shade is provisional** (owner, 2026-12-20: "choose something for now", decided again once the site can be seen): soft phosphor green chosen over a vivid classic `#33ff66` (tiring for long texts such as the privacy policy) and a pale `#b4f0c2` (barely green). Base size `1rem` (the browser's setting decides, nothing fixed in pixels), line height 1.6, lines at most 72 characters; also provisional.
+- **Contrast, checked on every `npm run check`** by `scripts/check-contrast.mjs` (reads `tokens.css`, resolves the meanings to colours, fails below the minimum; owner, 2026-12-20). Measured 2026-12-20:
+
+  | Pair | Colours | Ratio |
+  |------|---------|-------|
+  | text on background | `#7ee69a` on `#0a0f0b` | 12.6:1 |
+  | text on surface | on `#111a13` | 11.6:1 |
+  | muted text on background / surface | `#4e9a63` | 5.6:1 / 5.2:1 |
+  | link on background / surface | `#9dffb5` | 16.0:1 / 14.7:1 |
+  | link hover on background | `#c9ffd6` | 17.3:1 |
+  | error on background | `#ff8f80` | 8.7:1 |
+  | selected text | `#0a0f0b` on `#7ee69a` | 12.6:1 |
+  | focus ring on background / surface (needs 3:1) | `#d4ff4f` | 16.8:1 / 15.4:1 |
+
+  `--color-border` (`#1c3a25`) is decorative and not checked; a border that identifies a control (the command line's input, step 7) gets its own token with 3:1. Links are underlined in running text, so they don't rely on colour alone.
 - System monospace stack (`ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace`), no web font. Long words and URLs wrap (`overflow-wrap: anywhere`), so 320 px works.
 - BEM class names, mobile first, no comments in served files (greenlit rules; section 10).
 

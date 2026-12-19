@@ -7,8 +7,7 @@ Personal website of Patrick Girnghuber, being reworked into a small portfolio th
 - **Design done, building starts:** `design-document.md` is accepted as the direction; `todo-r1.md` lists the steps to the first release of the new site (`v3.0.0`).
 - **The live site is the old one** until step 25: only a published GitHub release deploys, so work on `main` changes nothing live.
 - Hosted as static files on a Hetzner VPS behind Caddy; the server setup is the private repo `Brokkolii/vps-infra`.
-- **Steps 1–5 are done** (groundwork: docs, CI, browser tests, build checks; languages). **Next: step 6 (tokens).**
-- **Open outside this repo:** greenlit's Playwright browsers were deleted from the shared cache on 2026-12-19 (see "Lessons learned"); the owner reinstalls them with greenlit's README command before greenlit's next browser test run, and decides whether to set `PLAYWRIGHT_SKIP_BROWSER_GC=1` in the shell profile.
+- **Steps 1–6 are done** (groundwork: docs, CI, browser tests, build checks; languages; tokens). **Next: step 7 (page layout).** The green and the type sizes are provisional until the owner sees the site (design document 6.4).
 
 ## Documents (read before changing things)
 
@@ -26,7 +25,7 @@ npm ci              # install (also once in every new worktree: node_modules isn
 npm run dev         # dev server on :4321, live reload
 npm run build       # static site into dist/
 npm run preview     # serve dist/ locally
-npm run check       # build + HTML validation + dist/ checks; what CI runs (keep it fast, under a second today)
+npm run check       # contrast of the tokens + build + HTML validation + dist/ checks; what CI runs (keep it fast, under a second today)
 npm run validate    # only the HTML checks on an existing dist/
 npm test            # browser tests (Chromium, axe) against an existing dist/: build first; about 2 s today
 npm run browsers    # install Chromium for the tests, once per machine (about 130 MB); never deletes other projects' browsers
@@ -42,7 +41,7 @@ CI: `.github/workflows/ci.yml` runs `npm run check` and, in a parallel job, the 
 - **No comments in served files** (anything that ends up in `dist/`): explanations go into the design document (10).
 - **Two languages** (4.1): English at `/`, German under `/de/`, same paths. Every visible text comes from the dictionaries (`src/i18n/en.ts`, `de.ts`, `t(lang, key)`), never written into a component; every page exists in both languages. A page is a shared component in `src/views/` plus two three-line route files (`src/pages/x.astro`, `src/pages/de/x.astro`); `BaseLayout` handles `lang`, alternates and the language link. Pages not yet translated go into `src/i18n/english-only.json` (empty by step 14). The English legal texts are binding.
 - **Links end with `/`** (`/privacy/`): Caddy redirects `/privacy` to `/privacy/` (5.6).
-- **Look** (6): colours only through semantic tokens (two layers, palette and meaning); BEM class names; mobile first; system monospace, no web fonts. Check contrast after every colour change and write the numbers into the design document.
+- **Look** (6): colours, sizes and spacing only through the semantic tokens in `src/styles/tokens.css` (two layers: palette, used only there, and meanings); BEM class names; mobile first; system monospace, no web fonts. A new colour pairing goes into `scripts/check-contrast.mjs`; after a colour change, update the numbers in the design document (6.4).
 - **Accessibility** (7): WCAG 2.2 AA; one `<h1>` per page naming its content; the command line is labelled and never hidden from screen readers; no autofocus; anything that moves respects `prefers-reduced-motion`.
 - **Privacy** (8): no cookies, no analytics, no requests to other sites. When what the site stores (browser storage) or what the server logs changes, the privacy policy changes in the same step.
 - **Budgets** (9): per page HTML 14 KB, all JS 5 KB, all CSS 6 KB (compressed).

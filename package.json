@@ -11,7 +11,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "validate": "html-validate \"dist/**/*.html\"",
-    "check": "astro build && npm run validate && node scripts/check-dist.mjs",
+    "check": "node scripts/check-contrast.mjs && astro build && npm run validate && node scripts/check-dist.mjs",
     "test": "playwright test",
     "browsers": "PLAYWRIGHT_SKIP_BROWSER_GC=1 playwright install chromium"
   },

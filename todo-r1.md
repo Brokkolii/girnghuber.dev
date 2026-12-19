@@ -16,7 +16,7 @@ Every step: talked through first, built on its own branch, tests for what it add
 
 - [x] 4. Astro settings: trailing slashes on every link (5.6), no inlined stylesheets or scripts (10). Build checks: no inline `<script>`/`<style>`/`style=""`, no comments in served files, size budgets (9).
 - [x] 5. Languages (4.1): i18n routing (English at `/`, German under `/de/`, same paths), dictionaries `en`/`de` with a check for missing keys, `lang` per page, `hreflang` alternates, the language link. Check that every page exists in both languages (gaps listed in `src/i18n/english-only.json`, which must be empty by step 14). `npm run browsers`.
-- [ ] 6. Tokens (6.4): palette and meanings, green on dark, system monospace; contrast of every pairing measured and written into the design document.
+- [x] 6. Tokens (6.4): palette and meanings, green on dark, system monospace; contrast of every pairing measured and written into the design document.
 - [ ] 7. Page layout (5.2, 6.1): header, `<main>`, command line (a plain form to `/help/` for now), nav (menu on phones), footer with the legal links, skip link. Prototype and decide: `<main>` scrolls, or the page scrolls with a sticky command line.
 - [ ] 8. The command list (5.4): one module; nav and the help page generated from it, in both languages. Type checking (`astro check`) added to `npm run check` (owner, 2026-12-19).
 - [ ] 9. Imprint and privacy policy moved into the new layout as Markdown (today's text; imprint also in German). The light Markdown layout is removed.
