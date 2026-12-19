@@ -102,7 +102,7 @@ The chat planned an in-place swap: fetch the next page's content, replace `<main
 One TypeScript module (`src/commands.ts`) lists every command: name, aliases, one-line description, and either a path (page command) or a handler (local command). It is used at build time for the nav and the help page, and in the browser to run what's typed, so the four can never disagree.
 
 - **Page commands:** `home`, `projects`, `contact`, `help`, `security`, `privacy`, `imprint`.
-- **Local commands** (answer in the status line, no navigation): `clear` (empties the status and the input), `history`, later `crt on|off`, games, easter eggs.
+- **Local commands** (answer in the status line, no navigation): `clear` (empties the status and the input), `history`, `crt on|off` (6.3), later games, easter eggs.
 - **Matching:** case-insensitive, trimmed; a leading `/` is allowed (`/help` works too); aliases such as `impressum`, `datenschutz`, `ls` → `help`, `cd projects` → `projects` are cheap and fun.
 - **Unknown command:** status line "command not found: foo. Try `help`." (announced politely, never an alert).
 
@@ -141,7 +141,7 @@ Open point for the CSS step: a page scrolling inside `<main>` instead of the who
 - Anything that moves (flicker, rolling line, blinking cursor) only inside `@media (prefers-reduced-motion: no-preference)`. No flicker faster than three times a second, ever (WCAG 2.3.1).
 - **Text stays crisp:** no blur or colour fringing on text; glow only on decoration.
 - **Contrast is measured through the overlays**, at the darkest point (vignette corners), not on the plain colours.
-- **The browser's settings decide** (owner, 2026-12-19): `prefers-reduced-motion: reduce` turns off everything that moves. Proposed as well: `prefers-contrast: more` drops scanlines and glow, `prefers-reduced-transparency: reduce` drops the overlay. **No remembered switch** (nothing stored in the browser for it). Note: since commands navigate (5.3 A), a switch that isn't remembered would reset on every page load, so a `crt off` command would only last for one page; open question 4.
+- **The browser's settings decide** (owner, 2026-12-19): `prefers-reduced-motion: reduce` turns off everything that moves. Proposed as well: `prefers-contrast: more` drops scanlines and glow, `prefers-reduced-transparency: reduce` drops the overlay. - **A switch on top, remembered in `localStorage`** (owner, 2026-12-19): `crt off` / `crt on`. Without it, a switch would reset on every page load (5.3 A). Named in the privacy policy (8). The script can only read the setting after the page is shown (no inline scripts, section 10), so: **everything that moves starts only when the script has confirmed it's allowed** (class on `<html>`, and never with reduced motion); static effects show without JavaScript and may flash for a moment before the script removes them for someone who switched them off. Whether there's also a visible button: decided in the step that builds it.
 
 ### 6.4 Colours and type
 
@@ -176,7 +176,7 @@ Not legal advice; the operator is in Germany (imprint duty: § 5 DDG; GDPR).
 - **Privacy policy, rewritten for the first release** (with the owner; the facts checked again at release):
   - greenlit at `gotgreenlit.com`, its own policy linked.
   - Website: no cookies, no analytics, no third-party requests (no fonts, CDNs or embeds; Bluesky and Matrix are plain links), no access logs, error logs at most 7 days.
-  - Browser storage, if any step adds it: command history in `sessionStorage` (gone when the tab closes), no CRT setting (6.3); stays on the device, never sent. Storing what a user asked for counts as strictly necessary (§ 25 (2) TDDDG), so no consent banner; it still gets named.
+  - Browser storage, if any step adds it: command history in `sessionStorage` (gone when the tab closes), the CRT switch in `localStorage` (6.3); stays on the device, never sent. Storing what a user asked for counts as strictly necessary (§ 25 (2) TDDDG), so no consent banner; it still gets named.
   - Server backups: Hetzner, daily, 7 kept; what they contain (error logs at most).
   - Matrix: log retention as it is at release; backups; federation; identity server (unchanged).
   - DNS by deSEC (already updated), Hetzner (already), transfers, rights, contact. New "last updated" date.
@@ -229,7 +229,7 @@ The full set:
 To go into a `CLAUDE.md` in the first step:
 
 - **This document is the source of truth.** Every decision gets a reason and a date; the owner decides.
-- **A step list** (`todo-r1.md`, steps to the first release, phases with a "done when"), written together from this document before any code. Ideas without a step go to `ideas.md`.
+- **The step list** (`todo-r1.md`, steps to the first release `v3.0.0`, phases with a "done when"), written together from this document (2026-12-19). Ideas without a step go to `ideas.md`.
 - **Talk before building:** open questions first, then an outline, then code after the owner's go. **Stop after each step** for review.
 - **Never on `main`:** one branch per step (worktree under `.claude/worktrees/`), pushed; merged only after the owner approved (rebase on `main` first). This repo is changed by pull request too (as PR #1 was).
 - Every step brings its tests and updates this document.
@@ -265,7 +265,7 @@ Later (ideas): in-place swap (5.3 B), typing animation, autocomplete, games, "ty
 | `role="log"` + `aria-live` on the output | **Dropped** (the chat already retracted it): status line only (7) |
 | Autofocus on the input | **Dropped** (7) |
 | Autocomplete as ARIA combobox | **Later** (7) |
-| CRT toggle in `localStorage` | **Changed**: the browser's settings decide, nothing stored (6.3) |
+| CRT toggle in `localStorage` | **Kept**, on top of the browser's settings; moving effects only after the script confirms (6.3) |
 | "Accessible version" link / subdomain | **Dropped** (the chat already did) |
 | `/impressum`, `/datenschutz` as paths | **Changed**: English paths as today (`/imprint/`, `/privacy/`), German pages under `/de/` (4.1), German words as command aliases |
 
@@ -277,5 +277,6 @@ Decided 2026-12-19 (owner), second round: English and German, built in from the 
 
 Decided 2026-12-19 (owner), third round: same slugs under `/de/`; English legal text binding; German in the first release (4.1).
 
-1. **CRT command:** see 6.3; asked back about `localStorage`.
-2. **Making `vps-infra` public:** later, after a careful look at what's in it.
+Decided 2026-12-19 (owner): the CRT switch is remembered in `localStorage` (6.3).
+
+1. **Making `vps-infra` public:** later, after a careful look at what's in it.
