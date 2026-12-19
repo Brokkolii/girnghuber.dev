@@ -57,15 +57,15 @@ Content that is text (privacy, imprint, security, projects) lives in Markdown (A
 
 **Built for several languages from the start** (owner, 2026-12-19: greenlit added it too late). English and German. Proposal:
 
-- **URLs:** English at the root as today (`/`, `/privacy/`), German under `/de/` (Astro's i18n routing, `prefixDefaultLocale: false`). Translated slugs (`/de/datenschutz/`) or the same ones (`/de/privacy/`): open question 1.
+- **URLs:** English at the root as today (`/`, `/privacy/`), German under `/de/` with the **same slugs** (`/de/privacy/`; owner, 2026-12-19: one set of paths, the language is only in the content). Astro's i18n routing, `prefixDefaultLocale: false`. The other language's page is always the same path with or without `/de`.
 - **No automatic redirect** by browser language: a static site can't do it without server rules, and it confuses crawlers and people who share links. Instead a **language link** on every page to the same page in the other language (`hreflang`, the link text in its own language: `<a lang="de" hreflang="de">Deutsch</a>`), and `<link rel="alternate" hreflang="…">` plus `x-default` in the head.
 - **`lang` on `<html>`** per page; anything in the other language inside a page gets its own `lang`.
 - **Every UI text in a dictionary per language** (`src/i18n/en.ts`, `de.ts`): labels, hint, skip link, status messages, nav, footer, 404, command descriptions. No text in components. A check fails if a key is missing in one language, or if a page exists in one language only.
 - **Content per language:** `src/content/<collection>/en/…`, `…/de/…`.
 - **Commands** stay English in both languages (it's a terminal), with German aliases (`hilfe`, `impressum`, `datenschutz`, `projekte`, `kontakt`); descriptions and answers in the page's language. A page command leads to the page **in the current language**; `lang de` / `lang en` (aliases `deutsch`, `english`) switch.
-- **Legal pages in both languages.** Which version is binding if they differ (usually the German one, said in both): open question 2.
+- **Legal pages in both languages.** **The English version is binding** (owner, 2026-12-19); the German pages say they are a translation and link the English one.
 - Dates and numbers through `Intl` with the page's language.
-- **When German arrives:** structure from phase 1 on; German texts in the first release, or English first and German shortly after: open question 3.
+- **German is in the first release** (owner, 2026-12-19), every page, legal ones included.
 
 ## 5. Architecture
 
@@ -275,8 +275,7 @@ Decided 2026-12-19 (owner): this document replaces the chat summary; the earlier
 
 Decided 2026-12-19 (owner), second round: English and German, built in from the start (4.1); nav folded into a menu on phones (5.2); no remembered CRT switch, the browser's settings decide (6.3); green (6.4); texts written together (4).
 
-1. **German slugs:** `/de/datenschutz/` or `/de/privacy/`? Recommendation: translated, it's what German visitors expect; costs one mapping per page (needed anyway for the language link).
-2. **Binding legal version:** German binding, English as a translation (said on both pages)?
-3. **German at the first release**, or English first and German shortly after (the structure is there either way)?
-4. **CRT command:** drop `crt off` entirely (the browser's settings already cover it), or keep it as a one-page toy?
-5. **Making `vps-infra` public:** later, after a careful look at what's in it.
+Decided 2026-12-19 (owner), third round: same slugs under `/de/`; English legal text binding; German in the first release (4.1).
+
+1. **CRT command:** see 6.3; asked back about `localStorage`.
+2. **Making `vps-infra` public:** later, after a careful look at what's in it.
