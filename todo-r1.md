@@ -8,7 +8,7 @@ Every step: talked through first, built on its own branch, tests for what it add
 
 - [x] 1. `CLAUDE.md` with the working agreements (12), commands and rules; `README.md` pointing to the documents; `ideas.md` with the "later" list (13).
 - [x] 2. CI on every push and pull request: install, build, HTML validation of `dist/` (`html-validate`).
-- [ ] 3. Light browser tests: Playwright in Chromium with axe-core against the built site, at 320 px and desktop width; run in CI. First tests on today's pages.
+- [x] 3. Light browser tests: Playwright in Chromium with axe-core against the built site, at 320 px and desktop width; run in CI. First tests on today's pages.
 
 **Done when:** a push runs build, validation and browser tests, and they pass on today's site.
 
@@ -22,7 +22,7 @@ Every step: talked through first, built on its own branch, tests for what it add
 - [ ] 9. Imprint and privacy policy moved into the new layout as Markdown (today's text; imprint also in German). The light Markdown layout is removed.
 - [ ] 10. Security page and 404 page, both languages.
 
-**Done when:** every page works without JavaScript in both languages, at 320 px, with no axe findings; the old home page is replaced by a placeholder welcome.
+**Done when:** every page works without JavaScript in both languages, at 320 px, with no axe findings. (The old home page was already replaced by a plain placeholder in step 3, owner's call.)
 
 ## Phase 2: Content (written together, 4)
 

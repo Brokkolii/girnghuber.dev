@@ -209,7 +209,7 @@ The site is static, so headers come from Caddy, i.e. from `vps-infra` (changes t
 
 ## 11. Quality and tests
 
-**Light until the first release** (owner, 2026-12-19): while nothing is live yet, nothing can break, and the full suite costs too much time while building new things. Until `v3.0.0`: Chromium only, axe-core on every page, the build checks below, and tests for the commands. **Before the first release** the full set below is built and from then on runs on every push. Tools are decided in the step that adds them.
+**Light until the first release** (owner, 2026-12-19): while nothing is live yet, nothing can break, and the full suite costs too much time while building new things. Until `v3.0.0`: Chromium only, axe-core on every page, the build checks below, and tests for the commands. **Since step 3 (2026-12-19):** `npm test` (Playwright, Chromium) opens every `index.html` in `dist/` at 320 and 1280 px and fails on axe findings (WCAG 2.0–2.2 A and AA tags), sideways scrolling, and console errors; about 2 s for three pages. Kept out of `npm run check` so that stays at about a second; CI runs it as a parallel job. **Before the first release** the full set below is built and from then on runs on every push. Tools are decided in the step that adds them.
 
 The full set:
 

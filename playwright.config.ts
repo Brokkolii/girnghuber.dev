@@ -1,0 +1,16 @@
+import { defineConfig, devices } from "@playwright/test";
+
+export default defineConfig({
+    testDir: "tests",
+    forbidOnly: !!process.env.CI,
+    reporter: process.env.CI ? "github" : "list",
+    use: {
+        baseURL: "http://localhost:4322",
+    },
+    projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+    webServer: {
+        command: "npx astro preview --port 4322",
+        url: "http://localhost:4322",
+        reuseExistingServer: false,
+    },
+});

@@ -26,9 +26,11 @@ npm run build       # static site into dist/
 npm run preview     # serve dist/ locally
 npm run check       # build + every check; what CI runs (keep it fast, about a second today)
 npm run validate    # only the HTML checks on an existing dist/
+npm test            # browser tests (Chromium, axe) against an existing dist/: build first; about 2 s today
+npx playwright install chromium   # once per machine (about 130 MB in ~/.cache/ms-playwright)
 ```
 
-CI: `.github/workflows/ci.yml` runs `npm run check` on every push (any branch). Deploy: `deploy.yml`, on published releases only. **Speed until the first release** (owner, 2026-12-19): checks stay fast and few while nothing new is live; slow ones wait for phase 6.
+CI: `.github/workflows/ci.yml` runs `npm run check` and, in a parallel job, the browser tests on every push (any branch). Before handing over a step, run both `npm run check` and `npm test`. Deploy: `deploy.yml`, on published releases only. **Speed until the first release** (owner, 2026-12-19): checks stay fast and few while nothing new is live; slow ones wait for phase 6.
 
 ## Site rules (details in the design document)
 
@@ -62,4 +64,5 @@ CI: `.github/workflows/ci.yml` runs `npm run check` on every push (any branch). 
 
 - Caddy answers a directory path without the slash with a 308 to the path with it: link with the slash.
 - Unknown paths get an empty 404 (and a `Server` header) until Caddy serves `404.html` (step 20).
+- Browser tests find pages by looking for `index.html` in `dist/`: a new page is tested without touching the tests, but only after a build. They run on port 4322 (`astro preview`), so the dev server on 4321 can keep running.
 - The shell is zsh: unquoted variables don't split into words (`${=VAR}`).
