@@ -119,7 +119,7 @@ Caddy redirects `/privacy` to `/privacy/`. Two ways out:
 - **Link with the slash** (`trailingSlash: "always"` in Astro, links written as `/privacy/`). No server change. URLs show a slash.
 - `build.format: "file"` (`privacy.html`) plus `try_files {path}.html` in Caddy: URLs without a slash, but a `vps-infra` change.
 
-**Decided:** links with the slash (owner, 2026-12-19). Old links without it keep working through the redirect.
+**Decided:** links with the slash (owner, 2026-12-19). Old links without it keep working through the redirect. Since step 4: `trailingSlash: "always"` (the dev server then answers only `/privacy/`, like the live server after its redirect, so a missing slash shows while working), and `scripts/check-dist.mjs` fails on an internal link without it (files such as `/favicon.svg` excepted).
 
 ## 6. Look: terminal and CRT
 
@@ -192,20 +192,23 @@ Proposed, checked by a script on `dist/` in CI:
 | All JavaScript | 5 KB |
 | All CSS | 6 KB |
 | Bezel SVG | 3 KB |
+| Each icon (`.ico`) | 4 KB |
 | Fonts, third-party requests | none |
 
 Pages render without waiting for the script.
+
+**Checked since step 4 (2026-12-19)** by `scripts/check-dist.mjs` in `npm run check`, measured with gzip (Caddy sends zstd or gzip; close enough), printing the sizes each run. Known exception until the new look: the old `favicon.ico` (200 KB, 192×256, 16 KB compressed), which browsers fetch on every first visit; redone in step 6 or 7 (owner, 2026-12-19). The favicon SVG was cleaned of Inkscape's editor data and comment (2.9 → 1.3 KB, renders pixel-identical).
 
 ## 10. Security and headers
 
 The site is static, so headers come from Caddy, i.e. from `vps-infra` (changes there by pull request, by the owner; this repo only describes what the site needs).
 
-- **Content Security Policy**, proposed: `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`. That means **no inline scripts, styles or `style=""`** in built pages. Astro inlines small stylesheets and scripts by default: set `build.inlineStylesheets: "never"` and check the built output for inline `<script>`; a test fails on any (as greenlit's `ScriptsIntegrationTest`). Alternative to check in Astro 7: its own CSP support (hashes in a `<meta>` tag); a header from Caddy is simpler and also covers `frame-ancestors`, which a `<meta>` CSP can't.
+- **Content Security Policy**, proposed: `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`. That means **no inline scripts, styles or `style=""`** in built pages. Astro 7 inlines small stylesheets (`build.inlineStylesheets`) and, separately, scripts under Vite's 4 KB asset limit (`vite.build.assetsInlineLimit`), so both are switched off in `astro.config.mjs` (tested 2026-12-19: with both set, nothing stays inline). `scripts/check-dist.mjs` fails on inline `<script>` (data blocks such as `type="application/json"` excepted: they never run), `<style>`, `style=""`, `on…=` handlers and `javascript:` URLs (since step 4). Alternative to check in Astro 7: its own CSP support (hashes in a `<meta>` tag); a header from Caddy is simpler and also covers `frame-ancestors`, which a `<meta>` CSP can't.
 - **404:** an Astro `404.astro`, and in Caddy `handle_errors` serving `/404.html` (also fixes the leaked `Server` header).
 - **Caching (optional):** files under `/_astro/` have hashed names and could be served `immutable` for a year.
 - **`security.txt`:** renew `Expires` yearly; a test fails a month before (greenlit's rule). A `/security/` page for humans.
 - **`.well-known/matrix/*`:** the owner plans to serve these from `vps-infra` in the future, so a website deploy can't break them. Until then they stay in `public/`. To check back on when that move happens (whether the files then leave this repo, and whether this repo needs a test for them meanwhile).
-- **No comments in served files** (greenlit's rule, owner 2026-12-14 there): explanations belong in this document. A test checks `dist/`.
+- **No comments in served files** (greenlit's rule, owner 2026-12-14 there): explanations belong in this document. Astro keeps HTML comments, so `scripts/check-dist.mjs` checks HTML, SVG, CSS, JS and `.txt` (`#` comments are valid in `security.txt`, still not wanted: one rule; owner, 2026-12-19). Since step 4.
 
 ## 11. Quality and tests
 

@@ -14,7 +14,7 @@ Every step: talked through first, built on its own branch, tests for what it add
 
 ## Phase 1: The frame, without JavaScript
 
-- [ ] 4. Astro settings: trailing slashes on every link (5.6), no inlined stylesheets or scripts (10). Build checks: no inline `<script>`/`<style>`/`style=""`, no comments in served files, size budgets (9).
+- [x] 4. Astro settings: trailing slashes on every link (5.6), no inlined stylesheets or scripts (10). Build checks: no inline `<script>`/`<style>`/`style=""`, no comments in served files, size budgets (9).
 - [ ] 5. Languages (4.1): i18n routing (English at `/`, German under `/de/`, same paths), dictionaries `en`/`de` with a check for missing keys, `lang` per page, `hreflang` alternates, the language link. Check that every page exists in both languages (with a temporary list of allowed gaps that must be empty by step 25).
 - [ ] 6. Tokens (6.4): palette and meanings, green on dark, system monospace; contrast of every pairing measured and written into the design document.
 - [ ] 7. Page layout (5.2, 6.1): header, `<main>`, command line (a plain form to `/help/` for now), nav (menu on phones), footer with the legal links, skip link. Prototype and decide: `<main>` scrolls, or the page scrolls with a sticky command line.
@@ -60,6 +60,6 @@ Every step: talked through first, built on its own branch, tests for what it add
 - [ ] 22. Remaining build checks: internal links resolve, `security.txt` expiry.
 - [ ] 23. Read-through: every page in both languages, on a phone and with a screen reader (owner).
 - [ ] 24. Facts in the privacy policy checked once more against the server and greenlit.
-- [ ] 25. `deploy.yml`: run `npm run check` before uploading, actions updated to the versions `ci.yml` uses (owner, 2026-12-19). Release `v3.0.0`; check the live site: headers, redirects, 404, `.well-known` files (Matrix and `security.txt`), budgets.
+- [ ] 25. The known exceptions in `scripts/check-dist.mjs` are gone. `deploy.yml`: run `npm run check` before uploading, actions updated to the versions `ci.yml` uses (owner, 2026-12-19). Release `v3.0.0`; check the live site: headers, redirects, 404, `.well-known` files (Matrix and `security.txt`), budgets.
 
 **Done when:** the new site is live and the full test set runs on every push.
