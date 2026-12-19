@@ -11,7 +11,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "validate": "html-validate \"dist/**/*.html\"",
-    "check": "astro build && npm run validate",
+    "check": "astro build && npm run validate && node scripts/check-dist.mjs",
     "test": "playwright test"
   },
   "dependencies": {

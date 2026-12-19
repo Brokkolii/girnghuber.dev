@@ -1,5 +1,15 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig } from "astro/config";
 
-// https://astro.build/config
-export default defineConfig({});
+// Settings explained in design-document.md, sections 5.6 and 10.
+export default defineConfig({
+    trailingSlash: "always",
+    build: {
+        inlineStylesheets: "never",
+    },
+    vite: {
+        build: {
+            assetsInlineLimit: 0,
+        },
+    },
+});

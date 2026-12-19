@@ -24,7 +24,7 @@ npm ci              # install (also once in every new worktree: node_modules isn
 npm run dev         # dev server on :4321, live reload
 npm run build       # static site into dist/
 npm run preview     # serve dist/ locally
-npm run check       # build + every check; what CI runs (keep it fast, about a second today)
+npm run check       # build + HTML validation + dist/ checks; what CI runs (keep it fast, under a second today)
 npm run validate    # only the HTML checks on an existing dist/
 npm test            # browser tests (Chromium, axe) against an existing dist/: build first; about 2 s today
 npx playwright install chromium   # once per machine (about 130 MB in ~/.cache/ms-playwright)
@@ -36,7 +36,7 @@ CI: `.github/workflows/ci.yml` runs `npm run check` and, in a parallel job, the 
 
 - **Content first:** every page is complete, readable and navigable without JavaScript (2, 5.1). The script only adds behaviour; if it fails, links, nav and footer still work.
 - **One command list** (`src/commands.ts`, from step 8) feeds the nav, the help page and the script (5.4). A new page or command is added there, nowhere else.
-- **No inline scripts, styles or `style=""`** in built pages; scripts are external modules (10). The planned security policy is `script-src 'self'; style-src 'self'`.
+- **No inline scripts, styles or `style=""`** in built pages; scripts are external modules (10). The planned security policy is `script-src 'self'; style-src 'self'`. `astro.config.mjs` makes Astro emit every `<style>` and `<script>` as a file; never use `is:inline` (except data blocks such as `type="application/json"`). `scripts/check-dist.mjs` fails on anything inline, on comments, on internal links without `/`, and on the budgets; known exceptions are listed in it with a reason and must be gone by step 25.
 - **No comments in served files** (anything that ends up in `dist/`): explanations go into the design document (10).
 - **Two languages** (4.1): English at `/`, German under `/de/`, same paths. Every visible text comes from the dictionaries (`src/i18n/`), never written into a component; every page exists in both languages. The English legal texts are binding.
 - **Links end with `/`** (`/privacy/`): Caddy redirects `/privacy` to `/privacy/` (5.6).
@@ -65,4 +65,5 @@ CI: `.github/workflows/ci.yml` runs `npm run check` and, in a parallel job, the 
 - Caddy answers a directory path without the slash with a 308 to the path with it: link with the slash.
 - Unknown paths get an empty 404 (and a `Server` header) until Caddy serves `404.html` (step 20).
 - Browser tests find pages by looking for `index.html` in `dist/`: a new page is tested without touching the tests, but only after a build. They run on port 4322 (`astro preview`), so the dev server on 4321 can keep running.
+- **Playwright's browsers disappear when a worktree is removed:** each `node_modules` registers itself in `~/.cache/ms-playwright`, and the next `playwright install` anywhere (greenlit shares the cache) deletes browsers no registered installation uses. If tests say "Executable doesn't exist", run `npx playwright install chromium` again. Running `npm ci` in the main folder after a merge keeps a lasting registration there.
 - The shell is zsh: unquoted variables don't split into words (`${=VAR}`).
