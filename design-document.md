@@ -231,7 +231,7 @@ To go into a `CLAUDE.md` in the first step:
 - **This document is the source of truth.** Every decision gets a reason and a date; the owner decides.
 - **The step list** (`todo-r1.md`, steps to the first release `v3.0.0`, phases with a "done when"), written together from this document (2026-12-19). Ideas without a step go to `ideas.md`.
 - **Talk before building:** open questions first, then an outline, then code after the owner's go. **Stop after each step** for review.
-- **Never on `main`:** one branch per step (worktree under `.claude/worktrees/`), pushed; merged only after the owner approved (rebase on `main` first). This repo is changed by pull request too (as PR #1 was).
+- **Never on `main`:** one branch per step (worktree under `.claude/worktrees/`), pushed; merged only after the owner approved (rebase on `main` first). **No pull requests** (owner, 2026-12-19): after approval the branch is merged into `main` locally and pushed.
 - Every step brings its tests and updates this document.
 - **`vps-infra` and greenlit are only read** from this repo's sessions; changes the site needs there (headers, 404) are written down for the owner, who makes them in a `vps-infra` pull request.
 - **Releases:** a published GitHub release (`v3.0.0` for the new site; the live site reports `v2.0.1`, which is the `vps-infra` release) deploys. The first release of the new site carries the new privacy policy.
