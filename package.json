@@ -12,7 +12,8 @@
     "astro": "astro",
     "validate": "html-validate \"dist/**/*.html\"",
     "check": "astro build && npm run validate && node scripts/check-dist.mjs",
-    "test": "playwright test"
+    "test": "playwright test",
+    "browsers": "PLAYWRIGHT_SKIP_BROWSER_GC=1 playwright install chromium"
   },
   "dependencies": {
     "astro": "^7.0.6"

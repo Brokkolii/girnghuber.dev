@@ -1,0 +1,22 @@
+---
+import "../styles/markdown.css";
+import { hasBothLanguages, type Lang, pathIn, t } from "../i18n";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+interface Props {
+    lang: Lang;
+}
+
+const { lang } = Astro.props;
+const targetLang = (path: string) => (lang !== "en" && !hasBothLanguages(path) ? "en" : undefined);
+---
+
+<BaseLayout>
+    <h1>{t(lang, "home.title")}</h1>
+    <p>{t(lang, "home.rebuilding")}</p>
+    <ul>
+        <li><a href={pathIn(lang, "/privacy/")} hreflang={targetLang("/privacy/")}>{t(lang, "home.privacy")}</a></li>
+        <li><a href={pathIn(lang, "/imprint/")} hreflang={targetLang("/imprint/")}>{t(lang, "home.imprint")}</a></li>
+        <li>{t(lang, "home.contact")}: <a href="mailto:hello@girnghuber.dev">hello@girnghuber.dev</a></li>
+    </ul>
+</BaseLayout>

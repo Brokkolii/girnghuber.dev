@@ -26,7 +26,7 @@ npm run check     # build and run the HTML checks (what CI runs on every push)
 npm test          # browser tests against the built site (run a build first)
 ```
 
-The browser tests need Chromium once per machine: `npx playwright install chromium`. They open every built page at phone and desktop width and fail on accessibility findings (axe-core, WCAG 2.2 AA), sideways scrolling and console errors.
+The browser tests need Chromium once per machine: `npm run browsers`. They open every built page at phone and desktop width and fail on accessibility findings (axe-core, WCAG 2.2 AA), sideways scrolling and console errors.
 
 ## Deploy
 

@@ -1,0 +1,53 @@
+---
+import { hasBothLanguages, langOf, otherLang, pathIn, pathWithoutLang, t } from "../i18n";
+
+interface Props {
+    title?: string;
+}
+
+const { title } = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const path = pathWithoutLang(Astro.url.pathname);
+const translated = hasBothLanguages(path);
+const other = otherLang(lang);
+const siteName = "girnghuber.dev";
+const fullTitle = title && title !== siteName ? `${title} · ${siteName}` : siteName;
+const absolute = (p: string) => new URL(p, Astro.site).href;
+---
+
+<!doctype html>
+<html lang={lang}>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{fullTitle}</title>
+        <meta name="description" content={t(lang, "site.description")} />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        {
+            translated && (
+                <>
+                    <link rel="alternate" hreflang="en" href={absolute(pathIn("en", path))} />
+                    <link rel="alternate" hreflang="de" href={absolute(pathIn("de", path))} />
+                    <link rel="alternate" hreflang="x-default" href={absolute(pathIn("en", path))} />
+                </>
+            )
+        }
+    </head>
+    <body>
+        {
+            translated && (
+                <p class="language">
+                    <a
+                        href={pathIn(other, path)}
+                        hreflang={other}
+                        lang={other}
+                        aria-label={`${t(other, "language.code")}, ${t(other, "language.name")}`}
+                    >
+                        {t(other, "language.code")}
+                    </a>
+                </p>
+            )
+        }
+        <slot />
+    </body>
+</html>

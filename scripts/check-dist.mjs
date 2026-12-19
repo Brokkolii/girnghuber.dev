@@ -96,6 +96,58 @@ for (const file of files) {
     }
 }
 
+// Languages, design document 4.1: English at /, German under /de/, same paths.
+const ENGLISH_ONLY = JSON.parse(readFileSync("src/i18n/english-only.json", "utf8"));
+const SITE = "https://girnghuber.dev";
+
+function attributesOf(tag) {
+    return Object.fromEntries(
+        [...tag.matchAll(/([a-z-]+)\s*=\s*"([^"]*)"/gi)].map(([, name, value]) => [name.toLowerCase(), value]),
+    );
+}
+
+const pages = new Map(
+    files
+        .filter((f) => f.path.endsWith("index.html") && !f.path.startsWith(".well-known/"))
+        .map((f) => ["/" + f.path.replace(/index\.html$/, ""), f]),
+);
+
+for (const listed of ENGLISH_ONLY) {
+    if (pages.has(`/de${listed}`)) problems.push(`src/i18n/english-only.json: ${listed} exists in German now, remove it from the list`);
+    if (!pages.has(listed)) problems.push(`src/i18n/english-only.json: ${listed} is not a page`);
+}
+
+for (const [url, file] of pages) {
+    const lang = url.startsWith("/de/") ? "de" : "en";
+    const other = lang === "en" ? "de" : "en";
+    const path = lang === "de" ? url.slice(3) : url;
+    const counterpart = lang === "en" ? `/de${path}` : path;
+
+    const htmlLang = /<html\b[^>]*\slang\s*=\s*"([^"]*)"/i.exec(file.text)?.[1];
+    if (htmlLang !== lang) report(file.path, "lang", `<html lang="${htmlLang}">, expected "${lang}"`);
+
+    if (lang === "en" && ENGLISH_ONLY.includes(path)) continue;
+    if (!pages.has(counterpart)) {
+        report(file.path, "lang", `no ${other === "de" ? "German" : "English"} version at ${counterpart} (add it, or list ${path} in src/i18n/english-only.json)`);
+        continue;
+    }
+
+    const alternates = [...file.text.matchAll(/<link\b[^>]*>/gi)]
+        .map(([tag]) => attributesOf(tag))
+        .filter((a) => a.rel === "alternate" && a.hreflang);
+    const expected = { en: `${SITE}${path}`, de: `${SITE}/de${path}`, "x-default": `${SITE}${path}` };
+    for (const [hreflang, href] of Object.entries(expected)) {
+        if (!alternates.some((a) => a.hreflang === hreflang && a.href === href)) {
+            report(file.path, "lang", `missing <link rel="alternate" hreflang="${hreflang}" href="${href}">`);
+        }
+    }
+
+    const switches = [...file.text.matchAll(/<a\b[^>]*>/gi)].map(([tag]) => attributesOf(tag));
+    if (!switches.some((a) => a.href === counterpart && a.hreflang === other && a.lang === other)) {
+        report(file.path, "lang", `missing language link to ${counterpart} (with hreflang and lang "${other}")`);
+    }
+}
+
 const sizes = {};
 for (const type of ["html", "js", "css", "svg", "ico"]) {
     const ofType = files.filter((f) => extname(f.path).slice(1).toLowerCase() === type);
