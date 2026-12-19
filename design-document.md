@@ -51,7 +51,21 @@ First release (owner, 2026-12-19). Every page has its own URL, `<title>` (`Priva
 | `/imprint/` | `imprint` | Imprint |
 | `/404` | – | "command not found" style page with the same navigation |
 
-Content that is text (privacy, imprint, security, projects) lives in Markdown (Astro content collections): one source, rendered into the terminal layout. The light Markdown layout goes away: legal pages look like the rest.
+Content that is text (privacy, imprint, security, projects) lives in Markdown (Astro content collections): one source per language, rendered into the terminal layout. The light Markdown layout goes away: legal pages look like the rest. Texts are written **together** (owner, 2026-12-19): drafts and rewording in each content step, the owner has the last word.
+
+### 4.1 Languages
+
+**Built for several languages from the start** (owner, 2026-12-19: greenlit added it too late). English and German. Proposal:
+
+- **URLs:** English at the root as today (`/`, `/privacy/`), German under `/de/` (Astro's i18n routing, `prefixDefaultLocale: false`). Translated slugs (`/de/datenschutz/`) or the same ones (`/de/privacy/`): open question 1.
+- **No automatic redirect** by browser language: a static site can't do it without server rules, and it confuses crawlers and people who share links. Instead a **language link** on every page to the same page in the other language (`hreflang`, the link text in its own language: `<a lang="de" hreflang="de">Deutsch</a>`), and `<link rel="alternate" hreflang="…">` plus `x-default` in the head.
+- **`lang` on `<html>`** per page; anything in the other language inside a page gets its own `lang`.
+- **Every UI text in a dictionary per language** (`src/i18n/en.ts`, `de.ts`): labels, hint, skip link, status messages, nav, footer, 404, command descriptions. No text in components. A check fails if a key is missing in one language, or if a page exists in one language only.
+- **Content per language:** `src/content/<collection>/en/…`, `…/de/…`.
+- **Commands** stay English in both languages (it's a terminal), with German aliases (`hilfe`, `impressum`, `datenschutz`, `projekte`, `kontakt`); descriptions and answers in the page's language. A page command leads to the page **in the current language**; `lang de` / `lang en` (aliases `deutsch`, `english`) switch.
+- **Legal pages in both languages.** Which version is binding if they differ (usually the German one, said in both): open question 2.
+- Dates and numbers through `Intl` with the page's language.
+- **When German arrives:** structure from phase 1 on; German texts in the first release, or English first and German shortly after: open question 3.
 
 ## 5. Architecture
 
@@ -66,7 +80,7 @@ Every page has the same frame. DOM order = reading order = visual order (top to 
 1. `<header>`: the site name as a link home (not an `<h1>`); an optional ASCII logo is decorative (`aria-hidden`).
 2. `<main>`: the page's `<h1>` and content. This is the "terminal output". It scrolls on its own and starts at the top.
 3. The **command line**: a `<form>` with a labelled `<input>`, a permanent one-line hint ("Type a command and press Enter. Try `help`."), tied to the input with `aria-describedby`, and a status line for short answers (`role="status"`).
-4. `<nav aria-label="Pages">`: real links to every page command. Always visible (on small screens possibly collapsed into a `<details>` menu, open question 2).
+4. `<nav aria-label="Pages">`: real links to every page command. On small screens folded into a menu (owner, 2026-12-19): `<details>`/`<summary>`, so it works without JavaScript; open on wide screens. The footer's legal links are **never** inside the menu.
 5. `<footer>`: Imprint · Privacy · Security, always visible.
 
 A deep link therefore always shows where you are (`<h1>`), what to do (hint), where you can go (nav) and the legal links, independent of the welcome text.
@@ -127,12 +141,12 @@ Open point for the CSS step: a page scrolling inside `<main>` instead of the who
 - Anything that moves (flicker, rolling line, blinking cursor) only inside `@media (prefers-reduced-motion: no-preference)`. No flicker faster than three times a second, ever (WCAG 2.3.1).
 - **Text stays crisp:** no blur or colour fringing on text; glow only on decoration.
 - **Contrast is measured through the overlays**, at the darkest point (vignette corners), not on the plain colours.
-- A switch to turn the effects off (`crt off`, plus a visible button?) is open question 3: it needs `localStorage` to stick, which the privacy policy must then name.
+- **The browser's settings decide** (owner, 2026-12-19): `prefers-reduced-motion: reduce` turns off everything that moves. Proposed as well: `prefers-contrast: more` drops scanlines and glow, `prefers-reduced-transparency: reduce` drops the overlay. **No remembered switch** (nothing stored in the browser for it). Note: since commands navigate (5.3 A), a switch that isn't remembered would reset on every page load, so a `crt off` command would only last for one page; open question 4.
 
 ### 6.4 Colours and type
 
 - Tokens in two layers, as in greenlit: a palette (`--green-400`, …) used only in `tokens.css`, and meanings (`--color-text`, `--color-accent`, `--color-focus`, …) used everywhere else. A second phosphor (amber) would then only change the mapping.
-- Dark only. Phosphor colour: green or amber (open question 4). Every pairing checked for 4.5:1 (text) and 3:1 (focus ring, borders); the numbers are written down here, as greenlit does.
+- Dark only. Phosphor colour: **green** (owner, 2026-12-19). Every pairing checked for 4.5:1 (text) and 3:1 (focus ring, borders); the numbers are written down here, as greenlit does.
 - System monospace stack (`ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace`), no web font. Long words and URLs wrap (`overflow-wrap: anywhere`), so 320 px works.
 - BEM class names, mobile first, no comments in served files (greenlit rules; section 10).
 
@@ -144,7 +158,7 @@ Only for text a command produces **in place** (local commands now; page content 
 
 Target **WCAG 2.2 AA**; checked by automated tests on every push (section 11) and by the owner with a screen reader now and then.
 
-- **Structure:** `lang="en"`; landmarks `header`, `main`, `nav`, `footer`; one `<h1>` per page (the content's heading), a sensible heading outline; a skip link "Skip to command line" as the first focusable element (it's last in the DOM).
+- **Structure:** `lang` per page (4.1); landmarks `header`, `main`, `nav`, `footer`; one `<h1>` per page (the content's heading), a sensible heading outline; a skip link "Skip to command line" as the first focusable element (it's last in the DOM).
 - **Command line:** a real `<label>` (visible as the prompt, e.g. `guest@girnghuber.dev:~$`, or visually hidden "Command" with the prompt drawn decoratively, decided with the layout); the hint tied by `aria-describedby`; **never** `aria-hidden`; `autocomplete="off"`, `autocapitalize="off"`, `spellcheck="false"`, `enterkeyhint="go"`.
 - **No autofocus.** It would make screen readers skip the page's content and open the keyboard on phones. Instead, idea for later: typing a letter while nothing is focused moves focus to the command line (needs care with screen reader keys; measured by tests before it's kept).
 - **Keyboard:** Enter runs; ↑/↓ walk the command history; Esc clears; Tab always leaves the input (Tab is never used for completion); visible focus ring everywhere.
@@ -157,12 +171,12 @@ Target **WCAG 2.2 AA**; checked by automated tests on every push (section 11) an
 
 Not legal advice; the operator is in Germany (imprint duty: § 5 DDG; GDPR).
 
-- **Imprint and privacy are linked in the footer of every page**, as normal links to normal pages, readable without JavaScript and without knowing any command. The commands `imprint`/`privacy` (and the German aliases) are an extra.
+- **Imprint and privacy are linked in the footer of every page**, as normal links to normal pages, readable without JavaScript and without knowing any command. The commands `imprint`/`privacy` (and the German aliases) are an extra. Both pages exist in English and German (4.1).
 - **One source:** the Markdown files; no second copy of legal text anywhere.
 - **Privacy policy, rewritten for the first release** (with the owner; the facts checked again at release):
   - greenlit at `gotgreenlit.com`, its own policy linked.
   - Website: no cookies, no analytics, no third-party requests (no fonts, CDNs or embeds; Bluesky and Matrix are plain links), no access logs, error logs at most 7 days.
-  - Browser storage, if any step adds it: command history in `sessionStorage` (gone when the tab closes), the CRT setting in `localStorage`; stays on the device, never sent. Storing what a user asked for counts as strictly necessary (§ 25 (2) TDDDG), so no consent banner; it still gets named.
+  - Browser storage, if any step adds it: command history in `sessionStorage` (gone when the tab closes), no CRT setting (6.3); stays on the device, never sent. Storing what a user asked for counts as strictly necessary (§ 25 (2) TDDDG), so no consent banner; it still gets named.
   - Server backups: Hetzner, daily, 7 kept; what they contain (error logs at most).
   - Matrix: log retention as it is at release; backups; federation; identity server (unchanged).
   - DNS by deSEC (already updated), Hetzner (already), transfers, rights, contact. New "last updated" date.
@@ -203,7 +217,8 @@ The full set:
   - **axe-core** on every page, at 320 px and desktop width;
   - **keyboard:** skip link, Tab order, Enter runs a command, ↑ history, Tab leaves the input;
   - **without JavaScript:** every page readable, nav and footer work, Enter leads to `/help/`;
-  - **commands:** every page command lands on its page; unknown command shows the status message; aliases;
+  - **commands:** every page command lands on its page in the current language; unknown command shows the status message; aliases; `lang`;
+  - **languages:** every page in both languages, language link and `hreflang` point to the matching page, no missing dictionary key;
   - no console errors, no CSP violations;
   - accessibility-tree snapshots, approved on change (greenlit's way).
 - **Build checks:** HTML validation (`html-validate`), internal links resolve, budgets (9), no inline script/style, no comments, `security.txt` expiry, Matrix files.
@@ -225,14 +240,14 @@ To go into a `CLAUDE.md` in the first step:
 ## 13. Rough phases (input for the step list, not the list itself)
 
 0. **Housekeeping:** `CLAUDE.md`; CI with build + HTML validation; light test setup (Playwright in Chromium + axe, section 11) on the current pages.
-1. **Frame without JavaScript:** tokens, layout (5.2, 6.1), the command list module, nav, footer, help page generated from it, trailing slashes, legal pages moved into the new layout, `404.astro`. Fully usable with JavaScript off.
+1. **Frame without JavaScript:** languages (4.1: routing, dictionaries, language link), tokens, layout (5.2, 6.1), the command list module, nav, footer, help page generated from it, trailing slashes, legal pages moved into the new layout, `404.astro`. Fully usable with JavaScript off.
 2. **Content:** home, projects (greenlit), contact, security page; privacy policy rewritten.
 3. **The command line:** the script (5.3 A), aliases, unknown command, history, skip link; CSP-safe build.
 4. **CRT look:** bezel SVG, overlay, effects with reduced motion, contrast measured.
 5. **Server side** (owner, `vps-infra`): CSP, `handle_errors` for 404, optional caching.
 6. **Release `v3.0.0`:** the full test set (section 11) built and green, screen reader check by the owner, budgets, privacy facts checked again.
 
-Later (ideas): in-place swap (5.3 B), typing animation, autocomplete, CRT switch, games, "type anywhere to focus", amber theme.
+Later (ideas): in-place swap (5.3 B), typing animation, autocomplete, games, "type anywhere to focus", amber theme.
 
 ## 14. What became of the chat's ideas
 
@@ -250,17 +265,18 @@ Later (ideas): in-place swap (5.3 B), typing animation, autocomplete, CRT switch
 | `role="log"` + `aria-live` on the output | **Dropped** (the chat already retracted it): status line only (7) |
 | Autofocus on the input | **Dropped** (7) |
 | Autocomplete as ARIA combobox | **Later** (7) |
-| CRT toggle in `localStorage` | **Open** (question 3) |
+| CRT toggle in `localStorage` | **Changed**: the browser's settings decide, nothing stored (6.3) |
 | "Accessible version" link / subdomain | **Dropped** (the chat already did) |
-| `/impressum`, `/datenschutz` as paths | **Changed**: English paths as today (`/imprint/`, `/privacy/`), German words as command aliases |
+| `/impressum`, `/datenschutz` as paths | **Changed**: English paths as today (`/imprint/`, `/privacy/`), German pages under `/de/` (4.1), German words as command aliases |
 
 ## 15. Open questions
 
 Decided 2026-12-19 (owner): this document replaces the chat summary; the earlier redesign attempt (bezel draft, old home copy) was discarded to start fresh; pages as in 4; `vps-infra` not on the site (4); plain navigation first (5.3); light tests until the first release (11).
 
-1. **Language:** English only (as today), or German too?
-2. **Nav on phones:** always visible, or folded into a menu?
-3. **CRT switch:** wanted? If yes, remembered (`localStorage`, named in the privacy policy) or per visit only?
-4. **Phosphor colour:** green, amber, or something of your own?
-5. **Who writes the texts** (welcome, projects, contact): you, me as drafts for you to rewrite, or together per page?
-6. **Making `vps-infra` public:** later, after a careful look at what's in it.
+Decided 2026-12-19 (owner), second round: English and German, built in from the start (4.1); nav folded into a menu on phones (5.2); no remembered CRT switch, the browser's settings decide (6.3); green (6.4); texts written together (4).
+
+1. **German slugs:** `/de/datenschutz/` or `/de/privacy/`? Recommendation: translated, it's what German visitors expect; costs one mapping per page (needed anyway for the language link).
+2. **Binding legal version:** German binding, English as a translation (said on both pages)?
+3. **German at the first release**, or English first and German shortly after (the structure is there either way)?
+4. **CRT command:** drop `crt off` entirely (the browser's settings already cover it), or keep it as a one-page toy?
+5. **Making `vps-infra` public:** later, after a careful look at what's in it.
