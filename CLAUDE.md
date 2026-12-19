@@ -7,6 +7,8 @@ Personal website of Patrick Girnghuber, being reworked into a small portfolio th
 - **Design done, building starts:** `design-document.md` is accepted as the direction; `todo-r1.md` lists the steps to the first release of the new site (`v3.0.0`).
 - **The live site is the old one** until step 25: only a published GitHub release deploys, so work on `main` changes nothing live.
 - Hosted as static files on a Hetzner VPS behind Caddy; the server setup is the private repo `Brokkolii/vps-infra`.
+- **Steps 1–4 are done** (groundwork: docs, CI, browser tests, build checks). **Next: step 5 (languages)**, outlined but not started: the owner's answers to its three questions are open (`todo-r1.md`, step 5).
+- **Open outside this repo:** greenlit's Playwright browsers were deleted from the shared cache on 2026-12-19 (see "Lessons learned"); the owner reinstalls them with greenlit's README command before greenlit's next browser test run, and decides whether to set `PLAYWRIGHT_SKIP_BROWSER_GC=1` in the shell profile.
 
 ## Documents (read before changing things)
 
@@ -65,5 +67,5 @@ CI: `.github/workflows/ci.yml` runs `npm run check` and, in a parallel job, the 
 - Caddy answers a directory path without the slash with a 308 to the path with it: link with the slash.
 - Unknown paths get an empty 404 (and a `Server` header) until Caddy serves `404.html` (step 20).
 - Browser tests find pages by looking for `index.html` in `dist/`: a new page is tested without touching the tests, but only after a build. They run on port 4322 (`astro preview`), so the dev server on 4321 can keep running.
-- **Playwright's browsers disappear when a worktree is removed:** each `node_modules` registers itself in `~/.cache/ms-playwright`, and the next `playwright install` anywhere (greenlit shares the cache) deletes browsers no registered installation uses. If tests say "Executable doesn't exist", run `npx playwright install chromium` again. Running `npm ci` in the main folder after a merge keeps a lasting registration there.
+- **Playwright's browser cache is shared with greenlit and cleans itself up:** each Node `node_modules` registers itself in `~/.cache/ms-playwright/.links`; every `playwright install` deletes the browsers no registered installation claims. greenlit's Java Playwright doesn't register, so **an install from here deleted greenlit's browsers** (2026-12-19), and removing a worktree (its registration dangles) let an install elsewhere delete ours. Until `npm run browsers` exists (step 5, if the owner agrees): install only with `PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwright install chromium`. If tests say "Executable doesn't exist", run that again. After a merge, run `npm ci` in the main folder.
 - The shell is zsh: unquoted variables don't split into words (`${=VAR}`).
