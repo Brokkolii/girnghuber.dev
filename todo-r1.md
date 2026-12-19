@@ -6,7 +6,7 @@ Every step: talked through first, built on its own branch, tests for what it add
 
 ## Phase 0: Groundwork
 
-- [ ] 1. `CLAUDE.md` with the working agreements (12), commands and rules; `README.md` pointing to the documents; `ideas.md` with the "later" list (13).
+- [x] 1. `CLAUDE.md` with the working agreements (12), commands and rules; `README.md` pointing to the documents; `ideas.md` with the "later" list (13).
 - [ ] 2. CI on every push and pull request: install, build, HTML validation of `dist/` (`html-validate`).
 - [ ] 3. Light browser tests: Playwright in Chromium with axe-core against the built site, at 320 px and desktop width; run in CI. First tests on today's pages.
 

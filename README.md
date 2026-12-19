@@ -1,0 +1,29 @@
+# girnghuber.dev
+
+The personal website of Patrick Girnghuber: a small portfolio that looks and works like a terminal. Every page is a real static page that works without JavaScript; typing commands is an extra way to move around. Built with [Astro](https://astro.build), in English and German.
+
+**Status:** being reworked. The live site is the previous version until the first release of the new one (`v3.0.0`).
+
+## Documentation
+
+- [`design-document.md`](design-document.md): what the site is, how it's built, and every decision with its reason.
+- [`todo-r1.md`](todo-r1.md): the steps to the first release.
+- [`ideas.md`](ideas.md): what the site might do one day.
+- [`CLAUDE.md`](CLAUDE.md): working rules, for development with Claude Code.
+
+## Prerequisites
+
+- **Node.js 22.12** or newer (CI uses Node 24).
+
+## Run
+
+```sh
+npm ci            # install dependencies
+npm run dev       # dev server with live reload on http://localhost:4321
+npm run build     # build the static site into dist/
+npm run preview   # serve the built site locally
+```
+
+## Deploy
+
+A published GitHub release builds the site and copies `dist/` to the server (`.github/workflows/deploy.yml`), where Caddy serves it as static files. The server's setup lives in a separate repository.
