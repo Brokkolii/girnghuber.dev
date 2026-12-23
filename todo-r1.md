@@ -60,6 +60,6 @@ Every step: talked through first, built on its own branch, tests for what it add
 - [ ] 22. Remaining build checks: internal links resolve, `security.txt` expiry.
 - [ ] 23. Read-through: every page in both languages, on a phone and with a screen reader (owner).
 - [ ] 24. Facts in the privacy policy checked once more against the server and greenlit.
-- [ ] 25. The known exceptions in `scripts/check-dist.mjs` are gone. `deploy.yml`: run `npm run check` before uploading, actions updated to the versions `ci.yml` uses (owner, 2026-12-19). Release `v3.0.0`; check the live site: headers, redirects, 404, `.well-known` files (Matrix and `security.txt`), budgets.
+- [ ] 25. The known exceptions in `scripts/check-dist.mjs` are gone. `deploy.yml`: run `npm run check` in the build job instead of the plain build (owner, 2026-12-19; the actions are up to date and pinned since 2026-12-23). Release `v3.0.0`; check the live site: headers, redirects, 404, `.well-known` files (Matrix and `security.txt`), budgets.
 
 **Done when:** the new site is live and the full test set runs on every push.

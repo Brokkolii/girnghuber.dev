@@ -30,4 +30,4 @@ The browser tests need Chromium once per machine: `npm run browsers`. They open 
 
 ## Deploy
 
-A published GitHub release builds the site, uploads `dist/` into a folder of its own on the server and then switches the site to it in one step (`.github/workflows/deploy.yml`); Caddy serves it as static files. The server's setup lives in a separate repository.
+A published GitHub release builds the site, uploads `dist/` into a folder of its own on the server and then switches the site to it in one step (`.github/workflows/deploy.yml`: one job builds, a second one without npm holds the deploy key and uploads); Caddy serves it as static files. The server's setup lives in a separate repository.
